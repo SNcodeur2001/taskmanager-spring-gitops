@@ -31,3 +31,9 @@ build/
 
 ### VS Code ###
 .vscode/
+
+
+# Ignore binaries
+minikube-linux-amd64
+*.exe
+*.jar
