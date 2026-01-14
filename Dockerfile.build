@@ -1,0 +1,29 @@
+# Utilise une image de base Java 17 (JDK) légère basée sur Alpine Linux
+FROM eclipse-temurin:17-jdk-alpine
+
+# Définit le répertoire de travail dans le conteneur
+WORKDIR /app
+
+# Copie le Maven Wrapper (script mvnw) dans l'image
+COPY mvnw . 
+# Copie le dossier .mvn (config du wrapper Maven)
+COPY .mvn .mvn  
+# Copie le fichier pom.xml (déclaration des dépendances du projet)
+COPY pom.xml .
+
+# Rend le script mvnw exécutable
+RUN chmod +x mvnw
+# Télécharge toutes les dépendances Maven pour les mettre en cache (accélère les builds suivants)
+RUN ./mvnw dependency:go-offline
+
+# Copie le code source dans l'image
+COPY src src 
+
+# Compile et package l'application en JAR (sans lancer les tests)
+RUN ./mvnw package -DskipTests
+
+# Déclare que l'application écoute sur le port 8000
+EXPOSE 8080
+
+# Définit la commande de démarrage du conteneur : lance l'application Spring Boot
+ENTRYPOINT ["java","-jar","target/taskManager-0.0.1-SNAPSHOT.jar"]
